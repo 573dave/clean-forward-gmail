@@ -35,3 +35,8 @@ build/
 # OS files
 Thumbs.db
 desktop.ini
+
+# Local-only project files
+.clasp.json
+.claude/
+CLAUDE.md

@@ -5,6 +5,7 @@
   "runtimeVersion": "V8",
   "oauthScopes": [
     "https://www.googleapis.com/auth/gmail.addons.execute",
+    "https://www.googleapis.com/auth/gmail.addons.current.action.compose",
     "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/gmail.compose"
   ],
@@ -23,8 +24,7 @@
           "unconditional": {},
           "onTriggerFunction": "buildAddOn"
         }
-      ],
-      "openLinkUrlPrefixes": []
+      ]
     }
   }
 }

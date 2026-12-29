@@ -4,7 +4,7 @@
 
 Clean Forward is a Gmail add-on that strips quoted text, reply headers, and signatures from email threads, then presents them in a clean, timeline-style format. Perfect for forwarding long conversations without the clutter.
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-V8-yellow.svg)
 
@@ -13,7 +13,8 @@ Clean Forward is a Gmail add-on that strips quoted text, reply headers, and sign
 - **Smart Quote Removal**: Automatically strips quoted text, reply headers, and email signatures
 - **Timeline View**: Beautiful, chronological display with visual timeline dots
 - **Participant Summary**: Shows all unique participants in the conversation
-- **Attachment De-duplication**: Collects all attachments without duplicates
+- **Attachment De-duplication**: Collects attachments and pasted images without duplicates
+- **Keeps Private Text Private**: Leaves out unsent drafts and messages in the trash
 - **URL Linkification**: Automatically converts URLs to clickable links
 - **Clean Formatting**: Preserves lists, structure, and intentional formatting
 - **One-Click Access**: Opens draft directly from the add-on
@@ -29,82 +30,41 @@ Clean, timeline-style conversation showing only the important content from each 
 
 ## 🚀 Installation
 
-### Prerequisites
-- A Google account with Gmail access
-- [clasp](https://github.com/google/clasp) installed (`npm install -g @google/clasp`)
+No command line or extra software needed. You create a script in your own Google account and paste in two files.
 
-### Setup
+1. **Create a new script**
+   - Go to [script.new](https://script.new) and sign in with the Google account you use for Gmail
+   - Click "Untitled project" and rename it to "Clean Forward"
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/573dave/clean-forward-gmail.git
-   cd clean-forward-gmail
-   ```
+2. **Paste in the code**
+   - Open [`src/Code.gs`](src/Code.gs) and copy the whole file (on GitHub, use the "Copy raw file" button)
+   - In the Apps Script editor, open `Code.gs`, delete what's there and paste
+   - Save with `Ctrl+S` (Windows/Linux) or `Cmd+S` (Mac)
 
-2. **Login to clasp**
-   ```bash
-   clasp login
-   ```
-
-3. **Create a new Google Apps Script project**
-   ```bash
-   clasp create --type standalone --title "Clean Forward"
-   ```
-
-4. **Push the code**
-   ```bash
-   clasp push
-   ```
-
-5. **Deploy the add-on**
-   ```bash
-   clasp deploy
-   ```
-
-6. **Enable the add-on in Gmail**
-   - Open the [Google Apps Script dashboard](https://script.google.com/)
-   - Find your "Clean Forward" project
-   - Click "Deploy" → "Test deployments"
-   - Install the test deployment
-
-### Alternative Installation (No clasp required)
-
-If you prefer not to use clasp, you can set up the add-on directly in the browser:
-
-1. **Create a new Apps Script project**
-   - Visit [script.new](https://script.new) in your browser
-   - This creates a new Google Apps Script project
-
-2. **Rename the project**
-   - Click "Untitled project" at the top
-   - Rename it to "Clean Forward"
-
-3. **Enable manifest file visibility**
+3. **Show the hidden `appsscript.json` file**
+   - Apps Script hides this file by default, so you won't see it in the file list yet
    - Click the gear icon (Project Settings) in the left sidebar
-   - Check the box "Show appsscript.json in editor"
+   - Check **Show "appsscript.json" manifest file in editor**
+   - Click the `< >` icon (Editor) to go back. `appsscript.json` is now in the file list
 
-4. **Add the main code file**
-   - In the editor, you should see `Code.gs`
-   - Copy the entire contents of [`src/Code.js`](src/Code.js) from this repository
-   - Paste it into the `Code.gs` file, replacing any existing content
-   - Save with `Ctrl+S` (Windows/Linux) or `Cmd+S` (Mac)
+4. **Paste in the manifest** (this is what makes the script a Gmail add-on)
+   - Open `appsscript.json` in the editor
+   - Replace its contents with [`src/appsscript.json`](src/appsscript.json)
+   - If you aren't in US Central time, change `America/Chicago` to [your time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), such as `Europe/London`, so message times are correct
+   - Save
 
-5. **Update the manifest**
-   - Click on `appsscript.json` in the left sidebar
-   - Copy the entire contents of [`src/appsscript.json`](src/appsscript.json) from this repository
-   - Paste it into the `appsscript.json` file, replacing any existing content
-   - Save with `Ctrl+S` (Windows/Linux) or `Cmd+S` (Mac)
+5. **Install it**
+   - Click "Deploy" → "Test deployments"
+   - Click "Install", then "Done"
 
-6. **Deploy the add-on**
-   - Click "Deploy" → "Test deployments" at the top right
-   - Click "Install" to install the test deployment
-   - Authorize the app when prompted (it needs Gmail access)
+6. **Open it in Gmail**
+   - Refresh [Gmail](https://mail.google.com) and open any email
+   - Click the "Clean Forward" icon in the right sidebar and authorize it when asked
+   - If Google warns that it hasn't verified the app, that's because this is your own private copy. Click "Advanced", then "Go to Clean Forward"
 
-7. **Use the add-on**
-   - Open [Gmail](https://mail.google.com)
-   - Open any email thread
-   - Look for the "Clean Forward" icon in the right sidebar
-   - Click it to start using the add-on!
+### Updating
+
+Paste the latest `Code.gs` over your copy and save. If `appsscript.json` has changed too, paste that in again and set your time zone.
 
 ## 💡 Usage
 
@@ -119,7 +79,9 @@ The add-on will:
 - Sort messages chronologically (oldest to newest)
 - Display each message in a clean card format
 - Include a participant summary at the top
-- Preserve and de-duplicate all attachments
+- Attach each file and pasted image once
+- Leave out unsent drafts and trashed messages
+- Tell you if anything was left off, such as files over Gmail's size limit
 - Convert URLs to clickable links
 
 ## 🏗️ Architecture
@@ -128,16 +90,17 @@ The add-on will:
 
 - **`buildAddOn(e)`**: Entry point that builds the Gmail sidebar UI
 - **`createCleanForwardFromContext(e)`**: Main action handler for draft creation
+- **`openCreatedDraft(e)`**: Opens the finished draft in Gmail
 - **`stripQuotedText_(plainBody)`**: Core text cleaning engine
 - **`createCleanForwardDraftFromThread_(thread)`**: Processes thread and generates HTML
-- **`cleanUnicodeArtifacts_(text)`**: Handles encoding issues and emoji
-- **`collapseSoftLineBreaks_(text)`**: Preserves intentional formatting
+- **`collectAttachments_(messages)`**: Picks the files to attach
+- **`collapseSoftLineBreaks_(text)`**: Rejoins wrapped lines and keeps other line breaks
 
 ### Text Processing Pipeline
 
 1. **Unicode Normalization**: `cleanUnicodeArtifacts_`
 2. **Plain Text Cleanup**: `cleanPlainTextArtifacts_`
-3. **Quote Detection**: `stripQuotedText_` with 20+ regex patterns
+3. **Quote Detection**: `stripQuotedText_` removes only text it clearly recognizes
 4. **Structure Preservation**: `collapseSoftLineBreaks_`
 5. **HTML Generation**: `textToHtml_` with URL linkification
 
@@ -145,12 +108,12 @@ The add-on will:
 
 ### Styling
 
-The HTML output uses inline styles for maximum compatibility. To customize the appearance, edit the CSS in `createCleanForwardDraftFromThread_()`:
+The HTML output uses inline styles for maximum compatibility. To customize the appearance, edit the CSS in `buildConversationHtml_()` and `buildMessageHtml_()`:
 
 - **Colors**: Modify the color hex codes (e.g., `#2563eb` for blue accent)
 - **Fonts**: Change the `font-family` stack
 - **Spacing**: Adjust `padding` and `margin` values
-- **Timeline**: Customize the dot size and colors in `dotColor`
+- **Timeline**: Customize the dot size and color in `buildMessageHtml_()`
 
 ### Quote Detection
 
@@ -173,37 +136,50 @@ Then add detection logic in `stripQuotedText_()`.
 ```
 clean-forward-gmail/
 ├── src/
-│   ├── Code.js             # Main add-on code
+│   ├── Code.gs             # Main add-on code
 │   └── appsscript.json     # Add-on manifest
-├── .clasp.json             # Clasp configuration
+├── test/                   # Automated tests
 ├── .gitignore              # Git ignore rules
 ├── LICENSE                 # MIT License
 ├── README.md               # This file
 └── CONTRIBUTING.md         # Contribution guidelines
 ```
 
-### Commands
-
-```bash
-# Push code to Google Apps Script
-clasp push
-
-# Pull latest from Google Apps Script
-clasp pull
-
-# Open project in browser
-clasp open
-
-# View logs
-clasp logs
-```
-
 ### Testing
 
-1. Make changes to `src/Code.js`
-2. Run `clasp push` to deploy
-3. Test in Gmail by opening an email thread
-4. Check logs with `clasp logs` if issues occur
+Run the automated tests with [Node.js](https://nodejs.org) 20 or newer. There is nothing to install:
+
+```bash
+node --test
+```
+
+Then try your changes in Gmail:
+
+1. Edit `Code.gs` in the Apps Script editor and save
+2. Refresh Gmail and open an email thread
+3. If something goes wrong, check "Executions" in the left sidebar of the Apps Script editor
+4. Copy your finished changes back to `src/Code.gs` before you commit
+
+### Optional: use clasp
+
+If you'd rather edit locally, Google's [clasp](https://github.com/google/clasp) command-line tool can upload the files for you.
+
+```bash
+npm install -g @google/clasp
+clasp login
+```
+
+Turn on the Apps Script API in your [Apps Script settings](https://script.google.com/home/usersettings). Then create a file named `.clasp.json` in the repository folder, using the Script ID from **Project Settings** in your Apps Script project:
+
+```json
+{
+  "scriptId": "YOUR_SCRIPT_ID",
+  "rootDir": "src",
+  "scriptExtensions": [".gs"]
+}
+```
+
+Run `clasp push` to upload your changes. This replaces the code in that Apps Script project. `.clasp.json` is ignored by Git, so your Script ID stays out of commits.
 
 ## 🤝 Contributing
 
@@ -211,7 +187,6 @@ Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for gui
 
 ### Areas for Improvement
 
-- [ ] Support for inline replies (extracting text between quotes)
 - [ ] Optional LLM integration for even smarter cleaning
 - [ ] Customizable styling via user preferences
 - [ ] Support for multiple languages
@@ -230,12 +205,17 @@ The add-on requires the following scopes:
 - `gmail.addons.execute` - Run as a Gmail add-on
 - `gmail.readonly` - Read email threads
 - `gmail.compose` - Create draft emails
+- `gmail.addons.current.action.compose` - Open the draft from the sidebar
 
 ## 🐛 Known Issues
 
 - Very long threads (100+ messages) may take a few seconds to process
-- Some exotic email clients may have unrecognized quote patterns
-- Attachments are de-duplicated by name+size (not content hash)
+- Quoted text from some mail programs, and in languages other than English, may not be recognized. It stays in the draft for you to delete
+- If a thread starts with a reply, older messages that exist only as quoted text in it are removed
+- Pasted images are attached rather than shown in place. Images under 5 KB, usually signature logos, are left out
+- Files that would take the draft over Gmail's 25 MB limit are left off and named in the sidebar
+- Gmail shortens messages over about 100 KB and shows a "View entire message" link
+- Attachments are de-duplicated by name and size, not by content
 
 ## 📜 License
 
@@ -250,7 +230,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 - Built with [Google Apps Script](https://developers.google.com/apps-script)
-- Deployed with [clasp](https://github.com/google/clasp)
 
 ## 📞 Support
 
@@ -262,7 +241,7 @@ If you encounter issues or have questions:
    - Steps to reproduce
    - Expected vs actual behavior
    - Screenshot if applicable
-   - Logs from `clasp logs`
+   - Any error shown under "Executions" in the Apps Script editor
 
 ---
 

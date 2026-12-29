@@ -14,7 +14,7 @@ If you find a bug, please create an issue with:
 - **Expected behavior**: What should happen
 - **Actual behavior**: What actually happens
 - **Screenshots**: If applicable
-- **Logs**: Output from `clasp logs`
+- **Logs**: Any error shown under "Executions" in the Apps Script editor
 - **Environment**: Gmail account type (personal/workspace)
 
 ### Suggesting Enhancements
@@ -83,6 +83,10 @@ function processMessage(message) {
 
 ## 🧪 Testing
 
+### Automated Tests
+
+Run `node --test` (Node.js 20 or newer, nothing to install). If you change how text is cleaned, add a sample email to `test/clean-forward.test.js`.
+
 ### Manual Testing Checklist
 
 Before submitting a PR, test your changes with:
@@ -98,7 +102,7 @@ Before submitting a PR, test your changes with:
 
 ### Testing Steps
 
-1. Push your changes: `clasp push`
+1. Save your changes in the Apps Script editor (or run `clasp push`)
 2. Open Gmail and select a test thread
 3. Click the Clean Forward add-on
 4. Create a draft and verify:
@@ -106,7 +110,7 @@ Before submitting a PR, test your changes with:
    - Formatting is preserved
    - Attachments are included
    - URLs are clickable
-   - No errors in logs (`clasp logs`)
+   - No errors under "Executions" in the Apps Script editor
 
 ## 🏗️ Development Setup
 
@@ -116,39 +120,25 @@ Before submitting a PR, test your changes with:
    cd clean-forward-gmail
    ```
 
-2. **Install clasp** (if not already installed)
-   ```bash
-   npm install -g @google/clasp
-   ```
+2. **Create a test copy**
 
-3. **Login to clasp**
-   ```bash
-   clasp login
-   ```
+   Follow the [installation steps](README.md#-installation) to make a separate Apps Script project, such as "Clean Forward Dev".
 
-4. **Create a test project**
-   ```bash
-   clasp create --type standalone --title "Clean Forward Dev"
-   ```
+3. **Edit and test**
 
-5. **Push and test**
-   ```bash
-   clasp push
-   clasp open
-   ```
+   Edit in the Apps Script editor, then copy your changes back to `src/Code.gs` before you commit. If you'd rather edit locally, see [Optional: use clasp](README.md#optional-use-clasp).
 
 ## 📂 Project Structure
 
 ```
 clean-forward-gmail/
 ├── src/
-│   ├── Code.js             # Main add-on code (all functions here)
+│   ├── Code.gs             # Main add-on code (all functions here)
 │   └── appsscript.json     # Manifest with OAuth scopes and settings
-├── .clasp.json             # Clasp configuration (Git-ignored)
+├── test/                   # Automated tests
 ├── .gitignore              # Files to ignore in Git
 ├── LICENSE                 # MIT License
 ├── README.md               # Main documentation
-├── CLAUDE.md               # Guidelines for AI assistants
 └── CONTRIBUTING.md         # This file
 ```
 
@@ -159,11 +149,9 @@ clean-forward-gmail/
 - **Quote Detection**: Improve regex patterns for edge cases
 - **Performance**: Optimize for very long threads
 - **Error Handling**: Better user-facing error messages
-- **Testing**: Automated test suite
 
 ### Medium Priority
 
-- **Inline Replies**: Extract text between quoted blocks
 - **Customization**: User preferences for styling
 - **Internationalization**: Support for non-English emails
 - **Mobile**: Optimize for mobile Gmail app
